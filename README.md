@@ -2,7 +2,7 @@
 
 This repository holds the code for the paper *Composition-Aware Macronutrient Estimation in Beverages via Multi-Channel OFDM RF Sensing* (I. A. Showmik and K. Athreya, submitted to the IEEE Internet of Things Journal). It contains only what produces the paper's results.
 
-**Dataset:** ICOT Beverage RF Dataset, version 2, Zenodo <!-- TODO: v2 DOI -->(record of [doi:10.5281/zenodo.25025708](https://doi.org/10.5281/zenodo.25025708); use version 2). It holds the 29,210 beverage captures the paper's models were trained on and 1,185 air references, all measured with a WARP v3 SDR over the eleven 2.4 GHz channels. Of these, 28,420 belong to the 55 reported classes. The other 790 are chocolate milk, which is training data only: the evaluation scripts leave it out of every reported number (`SKIP`). Version 1 lacks these captures and cannot reproduce the paper.
+**Dataset:** ICOT Beverage RF Dataset, version 2, Zenodo, [doi:10.5281/zenodo.25027292](https://doi.org/10.5281/zenodo.25027292). It holds the 29,210 beverage captures the paper's models were trained on and 1,185 air references, all measured with a WARP v3 SDR over the eleven 2.4 GHz channels. Of these, 28,420 belong to the 55 reported classes. The other 790 are chocolate milk, which is training data only: the evaluation scripts leave it out of every reported number (`SKIP`). Version 1 lacks these captures and cannot reproduce the paper.
 
 ## Setup
 

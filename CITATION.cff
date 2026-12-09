@@ -13,7 +13,7 @@ authors:
 references:
   - type: dataset
     title: "ICOT Beverage RF Dataset"
-    doi: "10.5281/zenodo.25025708"   # TODO: replace with the version-2 DOI
+    doi: "10.5281/zenodo.25027292"
     authors:
       - family-names: Showmik
         given-names: Ishtiaque Ahmed
