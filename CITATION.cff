@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper and the dataset."
+title: "ICOT: composition-aware macronutrient estimation in beverages via multi-channel OFDM RF sensing (code)"
+type: software
+license: MIT
+authors:
+  - family-names: Showmik
+    given-names: Ishtiaque Ahmed
+    affiliation: "The Ohio State University"
+  - family-names: Athreya
+    given-names: Kannan
+    affiliation: "The Ohio State University"
+references:
+  - type: dataset
+    title: "ICOT Beverage RF Dataset"
+    doi: "10.5281/zenodo.25025708"   # TODO: replace with the version-2 DOI
+    authors:
+      - family-names: Showmik
+        given-names: Ishtiaque Ahmed
+      - family-names: Athreya
+        given-names: Kannan
+preferred-citation:
+  type: article
+  title: "Composition-Aware Macronutrient Estimation in Beverages via Multi-Channel OFDM RF Sensing"
+  authors:
+    - family-names: Showmik
+      given-names: Ishtiaque Ahmed
+    - family-names: Athreya
+      given-names: Kannan
+  journal: "IEEE Internet of Things Journal"
+  status: submitted

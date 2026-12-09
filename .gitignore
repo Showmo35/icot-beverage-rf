@@ -1,0 +1,6 @@
+# dataset (download from Zenodo) and everything the experiments write
+data/
+work/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
