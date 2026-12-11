@@ -28,7 +28,7 @@ from icot_data import load_all_data_with_canonical
 
 RUNS = str(paths.RUNS)
 RES = str(paths.RESULTS)
-SKIP = {'chocolate_milk'}   # in the training data of every model, never reported (as in the paper)
+SKIP = set()   # all 56 classes reported
 EMB = 16
 
 

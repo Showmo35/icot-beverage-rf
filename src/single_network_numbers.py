@@ -1,6 +1,6 @@
 """Numbers quoted for the single ICOT network (Sec. VI-A, VI-E): ID and LOCO MAE per
 nutrient, canonical accuracy, the five lowest-accuracy classes, and the mixture-progression
-and polar-additive values of Fig. 7.
+and polar-additive values of Fig. 6.
 Inputs : runs/single_network/{id,loco} (train_icot_id.py, train_icot_loco.py)
 Output : printed, and results/single_network_numbers.json, results/single_network_per_class.csv
 """
@@ -9,7 +9,7 @@ import glob, json, os
 import numpy as np, pandas as pd
 R = str(paths.RUNS / 'single_network')
 N = ['carb', 'fat', 'protein']; out = {}
-SK = 'chocolate_milk'   # trained on, not reported
+SK = None   # all 56 classes reported
 idf = pd.read_csv(f'{R}/id/predictions_id.csv'); idf = idf[idf.class_name != SK]
 e = np.stack([np.abs(idf[f'pred_{t}'] - idf[f'true_{t}']) for t in N], 1)
 out['id_mae'] = e.mean(); out.update({f'id_mae_{t}': e[:, j].mean() for j, t in enumerate(N)})
@@ -40,7 +40,7 @@ pcl.to_csv(paths.RESULTS / 'single_network_per_class.csv')
 json.dump(out, open(paths.RESULTS / 'single_network_numbers.json', 'w'), indent=1, default=float)
 for k, v in out.items(): print(k, v if isinstance(v, dict) else round(float(v), 4))
 
-# --- Fig. 7 numbers: same class lists and step rules as fig_mixtures.py
+# --- Fig. 6 numbers: same class lists and step rules as fig_mixtures.py
 import re
 N3 = [f'{a}_{t}' for a in ('true', 'pred') for t in N]
 prog = {'coffee': ['Coffee_8sp', 'Coffee_8sp_Milk_800', 'Coffee_8sp_Milk_800_Sugar_2Cup'],

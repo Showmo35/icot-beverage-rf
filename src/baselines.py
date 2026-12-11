@@ -27,7 +27,7 @@ from sklearn.preprocessing import StandardScaler
 
 CACHE = str(paths.CACHE)
 RES = str(paths.RESULTS)
-SKIP = {'chocolate_milk'}   # in the training data of every model, never reported (as in the paper)
+SKIP = set()   # all 56 classes reported
 NUTR = ['carb', 'fat', 'protein']
 
 

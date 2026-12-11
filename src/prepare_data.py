@@ -50,4 +50,4 @@ for calib in (1, 0):
                         names=np.asarray(names).astype(str), y=y.astype(np.float32),
                         filenames=np.asarray(fns).astype(str))
     print(f'calib={calib}: X {X.shape} -> {paths.CACHE}/arrays_calib{calib}.npz')
-assert len(X) == 29210 and len(np.unique(names)) == 56   # 55 reported classes + chocolate_milk
+assert len(X) == 29210 and len(np.unique(names)) == 56   # 56 classes

@@ -1,7 +1,7 @@
 """Locations of the dataset and of everything the experiments write.
 
 ICOT_DATA : the extracted Zenodo record, version 2 (10.5281/zenodo.25027292; v1 lacks the
-            chocolate_milk training captures), i.e. the folder holding data/, metadata/ and splits/
+            chocolate_milk captures), i.e. the folder holding data/, metadata/ and splits/
             (default: <repo>/data/ICOT_Beverage_RF_v2)
 ICOT_WORK : working directory for caches, trained models, results and figures
             (default: <repo>/work)

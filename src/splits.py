@@ -1,9 +1,8 @@
 """Evaluation splits: LOCO, block ID, T3 and T4 (Sec. VI); T2 is a subset of LOCO.
 
 Every split is a list of folds (tag, test_mask, val_mask_or_None).
-  loco     56 folds, one held-out class each (55 reported; chocolate_milk is trained on
-           in every fold and held out in its own, which is not reported).
-  idblock  1 fold. 51 of the 55 classes were captured in one session, so a
+  loco     56 folds, one held-out class each.
+  idblock  1 fold. 52 of the 56 classes were captured in one session, so a
            session-grouped split is impossible. Instead, per class, captures are
            ordered by acquisition (date, time, capture index); the last 20% are
            the test block and the 10% just before it is the validation block for

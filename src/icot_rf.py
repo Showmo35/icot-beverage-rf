@@ -15,6 +15,14 @@ Usage:
   python icot_rf.py --config full --input cal --folds 0-55 --seed S     (paper: seeds 1-6)
   python icot_rf.py --summarize results/icot_rf
 Output: results/icot_rf/full_cal_s<seed>/fold_<k>_<class>.npz
+
+Backbone swap (recipe table): --backbone A0 | A1 | A8 | D_mlp | D_cnn puts the ablation network of
+that name (ablation.VARIANTS / build / matched_width, parameter-matched to ICOT) into the ICOT-RF
+slot with an identical recipe: same input, log-domain mixing (unless --config nomix), three
+members, leave-classes-out early stopping, schedule. A1 keeps the L1-L3 cross-entropy loss (on
+mixed one-hots); the others have no canonical loss. The default, --backbone icot, is ICOT-RF.
+  python icot_rf.py --backbone A0 --input cal --seed S     (paper: seeds 4-6)
+  -> results/icot_rf/A0_mix_cal_s<seed>/ (tag <backbone>_{mix|nomix})
 """
 import paths
 import argparse, glob, json, os, time
@@ -24,7 +32,7 @@ import pandas as pd
 HERE = str(paths.WORK)      # results/ is written under the working directory
 CACHE = str(paths.CACHE)
 ACTIVE = np.r_[6:32, 33:59]          # 52 active bins after fftshift (DC = 32)
-SKIP = {'chocolate_milk'}   # in the training data of every model, never reported (as in the paper)
+SKIP = set()   # all 56 classes reported
 MODEL_ROOT = os.environ.get('ICOT_V2_MODELS', str(paths.RUNS / 'icot_v2_models'))
 NUTR = ['carb', 'fat', 'protein']
 LEVELS = ['L1', 'L2', 'L3']
@@ -91,13 +99,25 @@ def _posadd():
     return PosAdd
 
 
-def train_member(Xtr, ytr, Ctr, gtr, Xva, yva, cfg, seed, log):
+def build_swap(backbone, n_lv):
+    """Ablation network `backbone` (A0, A1, A8, D_mlp, D_cnn), parameter-matched as in ablation.py."""
+    import ablation as E1
+    n_lab = dict(zip(LEVELS, n_lv))
+    v = E1.VARIANTS[backbone]
+    return E1.build(v, n_lab, E1.matched_width(backbone, n_lab)), bool(v['ce'])
+
+
+def train_member(Xtr, ytr, Ctr, gtr, Xva, yva, cfg, seed, log, backbone='icot'):
     import tensorflow as tf
     tf.keras.utils.set_random_seed(seed)
     rng = np.random.default_rng(seed)
     canon, mix = cfg in ('full', 'nomix'), cfg in ('full', 'nocanon')
     n_lv = [Ctr[L].shape[1] for L in LEVELS]
-    model = build(n_lv, canon)
+    if backbone == 'icot':
+        model = build(n_lv, canon)
+    else:
+        model, canon = build_swap(backbone, n_lv)   # canon = CE on L1-L3 (A1 only)
+        tf.keras.utils.set_random_seed(seed)        # matched_width builds probe models
     opt = tf.keras.optimizers.Adam(1e-3)
     losses = {'nutr': 'mae'}; weights = {'nutr': 1.0}
     if canon:
@@ -135,7 +155,7 @@ def train_member(Xtr, ytr, Ctr, gtr, Xva, yva, cfg, seed, log):
     return model, best, hist
 
 
-def run_fold(k, X, names, y, C, cfg, members, seed, outdir):
+def run_fold(k, X, names, y, C, cfg, members, seed, outdir, backbone='icot'):
     classes = np.unique(names)
     c = classes[k]
     path = f'{outdir}/fold_{k:02d}_{c}.npz'
@@ -150,7 +170,7 @@ def run_fold(k, X, names, y, C, cfg, members, seed, outdir):
     groups = np.array_split(rng.permutation(train_classes), max(members, 1) * 3)[:members]
     preds, vals = [], []
     log = lambda s: print(s, flush=True)
-    log(f'[fold {k} {c}] {cfg}: {tr.sum()} train captures, {te.sum()} test')
+    log(f'[fold {k} {c}] {backbone} {cfg}: {tr.sum()} train captures, {te.sum()} test')
     mdir = f'{MODEL_ROOT}/{os.path.basename(outdir)}'
     os.makedirs(mdir, exist_ok=True)
     for m, vg in enumerate(groups):
@@ -159,7 +179,7 @@ def run_fold(k, X, names, y, C, cfg, members, seed, outdir):
         # cap validation at 300 captures per held-out training class (speed only)
         vidx = np.concatenate([rng.permutation(np.where(va & (names == g))[0])[:300] for g in vg])
         model, v, h = train_member(Z[fit], y[fit], {L: C[L][fit] for L in LEVELS}, names[fit],
-                                   Z[vidx], y[vidx], cfg, seed * 100 + m, log)
+                                   Z[vidx], y[vidx], cfg, seed * 100 + m, log, backbone)
         model.save_weights(f'{mdir}/fold_{k:02d}_{c}_m{m}.weights.h5')
         preds.append(model.predict(Z[te], batch_size=2048, verbose=0)['nutr'])
         vals.append(v)
@@ -198,6 +218,7 @@ def main():
     ap.add_argument('--input', default='cal', choices=['raw', 'cmr', 'cal'])   # paper: cal
     ap.add_argument('--folds', default='0-55')
     ap.add_argument('--members', type=int, default=3)
+    ap.add_argument('--backbone', default='icot', choices=['icot', 'A0', 'A1', 'A8', 'D_mlp', 'D_cnn'])
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--out', default=os.path.join(HERE, 'results', 'icot_rf'))
     ap.add_argument('--summarize')
@@ -209,11 +230,12 @@ def main():
     tf.config.threading.set_intra_op_parallelism_threads(n)
     tf.config.threading.set_inter_op_parallelism_threads(2)
     X, names, y, C = load(a.input)
-    outdir = f'{a.out}/{a.config}_{a.input}_s{a.seed}'
+    tag = a.config if a.backbone == 'icot' else f"{a.backbone}_{'nomix' if a.config == 'nomix' else 'mix'}"
+    outdir = f'{a.out}/{tag}_{a.input}_s{a.seed}'
     os.makedirs(outdir, exist_ok=True)
     lo, _, hi = a.folds.partition('-')
     for k in range(int(lo), int(hi or lo) + 1):
-        run_fold(k, X, names, y, C, a.config, a.members, a.seed, outdir)
+        run_fold(k, X, names, y, C, a.config, a.members, a.seed, outdir, a.backbone)
 
 
 if __name__ == '__main__':

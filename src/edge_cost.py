@@ -130,7 +130,7 @@ def int8_accuracy():
         tf.keras.backend.clear_session()
     df = pd.DataFrame(rows)
     df.to_csv(f'{RES}/i3_int8_acc.csv', index=False)
-    r = df[~df['fold'].str.endswith('chocolate_milk')]   # not reported
+    r = df   # all 56 folds
     w = r['n'] / r['n'].sum()
     print(f"int8 vs float (A2, seed 1, {len(r)} folds): per-sample {float((r['mae_int8'] * w).sum()):.4f} vs "
           f"{float((r['mae_float'] * w).sum()):.4f}")

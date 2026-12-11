@@ -8,7 +8,7 @@ import pandas as pd
 import paths
 
 m = pd.read_csv(paths.META)
-k = m[(m.outlier_removed == 0) & (~m['class'].isin(['Air', 'chocolate_milk']))]   # 55 reported classes
+k = m[(m.outlier_removed == 0) & (~m['class'].isin(['Air']))]   # 56 classes
 
 FAMILY = {}
 for c in k['class'].unique():

@@ -3,9 +3,7 @@
 load_ofdm_data() reads the Zenodo dataset (paths.DATA) and returns the 29,210 beverage
 captures the paper's models were trained on, in the order in which the original
 capture-file loader read them (paper_load_order.txt), so every seeded split reproduces the
-paper exactly. They are the 28,420 captures of the 55 reported classes and 790 of
-chocolate_milk, which is training data only: every script drops it from reported numbers
-(SKIP in icot_rf.py and the other evaluation scripts).
+paper exactly (56 classes, all reported).
 
 Preprocessing (unchanged from the paper):
   1. |H| of the raw complex channel estimate (11 channels x 64 bins);

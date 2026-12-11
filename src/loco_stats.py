@@ -14,7 +14,7 @@ from scipy.stats import wilcoxon
 
 RES = str(paths.RESULTS)
 RUNS = str(paths.RUNS)
-SKIP = {'chocolate_milk'}   # in the training data of every model, never reported (as in the paper)
+SKIP = set()   # all 56 classes reported
 NUTR = ['carb', 'fat', 'protein']
 
 

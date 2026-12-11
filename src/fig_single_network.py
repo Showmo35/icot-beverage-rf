@@ -23,7 +23,7 @@ ID_DIR, LOCO_DIR = RUNS / 'id', RUNS / 'loco'
 OUT = paths.FIGURES / 'id_performance.pdf'
 
 # ── data ──────────────────────────────────────────────────────────────────────
-SKIP = {'chocolate_milk'}   # trained on, not reported
+SKIP = set()   # all 56 classes reported
 idf = pd.read_csv(ID_DIR / 'predictions_id.csv')
 idf = idf[~idf['class_name'].isin(SKIP)]
 NUT = ['carb', 'fat', 'protein']
@@ -104,7 +104,7 @@ off, bw = 0.17, 0.27
 for g in range(4):
     for k, (dist, dx) in enumerate(((id_err[g], -off), (ood_err[g], off))):
         # whiskers at the exact 10th/90th percentiles (matplotlib's whis=(10, 90) stops
-        # at the last data point inside them, which visibly differs with 55 classes)
+        # at the last data point inside them, which visibly differs with 56 classes)
         st = cbook.boxplot_stats(np.asarray(dist, float), whis=(10, 90))[0]
         st['whislo'], st['whishi'] = np.percentile(dist, [10, 90])
         bp = ax.bxp([st], positions=[g + dx], widths=bw, showfliers=False,

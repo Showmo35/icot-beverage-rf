@@ -19,7 +19,7 @@ d = np.load(paths.CACHE / 'arrays_calib1.npz')
 ACTIVE = np.r_[6:32, 33:59]
 X = 20 * np.log10(np.clip(d['X'][:, :, ACTIVE], 1e-6, None)).reshape(len(d['X']), -1)
 names = d['names'].astype(str)
-C = sorted(c for c in np.unique(names) if c != 'chocolate_milk')   # 55 reported classes
+C = sorted(np.unique(names))   # 56 classes
 mu = {c: X[names == c].mean(0) for c in C}
 sd = {c: np.sqrt(X[names == c].var(0).mean()) for c in C}     # RMS within-class s.d. (dB)
 rows = []

@@ -1,5 +1,4 @@
-"""Per-class information for the 56 beverage classes and the air reference: the 55
-classes reported in the paper and chocolate_milk, which is training data only.
+"""Per-class information for the 56 beverage classes and the air reference.
 
 Keys are the internal class keys used throughout the code; CLASS_ID maps each key to
 the class_id of the Zenodo dataset (version 2). prepare_data.py checks

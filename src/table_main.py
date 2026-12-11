@@ -22,7 +22,7 @@ from icot_rf import SKIP
 NUTR = ['carb', 'fat', 'protein']
 RES = str(paths.RESULTS)
 gbm = load('phys_models/v21_cal_s1', 'pred_gbm')
-C = sorted(c for c in gbm if c not in SKIP)   # 55 reported classes
+C = sorted(c for c in gbm if c not in SKIP)   # 56 classes
 n = pd.Series({c: len(gbm[c][0]) for c in C})
 w = n.values
 B = np.random.default_rng(0).integers(0, len(C), (10000, len(C)))   # class bootstrap
