@@ -1,11 +1,16 @@
-"""Fig. 7: single ICOT network on mixtures, ID and OOD (LOCO).
+"""Fig. 6: ICOT-ens on mixtures, ID and OOD.
 
 (a)-(c) coffee, tea and milk mixtures of increasing complexity: true vs. ID- and
 OOD-predicted carbohydrate, fat and protein; (d) polar additive combinations (aqueous,
 then electrolyte): mean per-capture MAE per step.
-Reads the saved predictions of train_icot_id.py and train_icot_loco.py.
+OOD = ICOT-ens under LOCO (0.5 phys-GBM + 0.5 ICOT-RF, seeds 4-6, each capture's prediction
+averaged over the seeds); ID = ICOT-ens under block ID (last 20% of each class in acquisition
+order, seeds 1-3, averaged over the seeds).
+Reads results/phys_models/v21_cal_s1 and results/icot_rf/full_cal_s{4,5,6} (LOCO) and
+results/icot_ens_splits/idblock (block ID).
 
-Usage: python fig_mixtures.py       Output: figures/progression_comparisons.pdf
+Usage: python fig_mixtures.py
+Output: figures/progression_comparisons.pdf, results/fig_mixtures_values.csv
 """
 import glob
 import re
@@ -21,11 +26,27 @@ import pandas as pd
 
 import paths
 from class_info import formal_mapping as DISPLAY_NAME_MAP
+from seed_results import load
 
 FIGURES_DIR = paths.FIGURES
-RUNS = paths.RUNS / 'single_network'
-pred_csv_path = RUNS / 'id' / 'predictions_id.csv'
-loco_pred_files = sorted(glob.glob(str(RUNS / 'loco' / '*' / 'predictions.csv')))
+
+
+def _rows(names, y, p):
+    return pd.DataFrame({'class_name': names, 'true_carb': y[:, 0], 'true_fat': y[:, 1], 'true_protein': y[:, 2],
+                         'pred_carb': p[:, 0], 'pred_fat': p[:, 1], 'pred_protein': p[:, 2]})
+
+
+# OOD: ICOT-ens LOCO, seed-averaged per capture
+_gbm = load('phys_models/v21_cal_s1', 'pred_gbm')
+_rf = [load(f'icot_rf/full_cal_s{s}', 'pred') for s in (4, 5, 6)]
+OOD_DF = pd.concat([_rows([c] * len(_gbm[c][0]), _gbm[c][0],
+                          .5 * _gbm[c][1] + .5 * np.mean([r[c][1] for r in _rf], 0)) for c in _gbm],
+                   ignore_index=True)
+# ID: ICOT-ens block ID, seeds 1-3 (same test captures for every seed), seed-averaged
+_ds = [np.load(sorted(glob.glob(f'{paths.RESULTS}/icot_ens_splits/idblock/fold_*_s{s}.npz'))[0], allow_pickle=True)
+       for s in (1, 2, 3)]
+assert all((d['names'] == _ds[0]['names']).all() for d in _ds)
+ID_DF = _rows(_ds[0]['names'].astype(str), _ds[0]['y'], np.mean([d['pred_ens'] for d in _ds], 0))
 
 
 def _ci_lookup(dct, key):
@@ -69,8 +90,8 @@ progressions = {
     'Milk Progression':   ['milk_2', 'milk_2_Sugar_2Cup'],
 }
 
-id_df_prog   = pd.read_csv(pred_csv_path)
-loco_df_prog = pd.concat([pd.read_csv(p) for p in loco_pred_files], ignore_index=True)
+id_df_prog   = ID_DF.copy()
+loco_df_prog = OOD_DF.copy()
 if 'class_name' not in loco_df_prog.columns:
     loco_df_prog['class_name'] = loco_df_prog['heldout_class'] if 'heldout_class' in loco_df_prog.columns else ''
 
@@ -142,9 +163,8 @@ def _force_wrap_label(s, width=11):
 # ══════════════════════════════════════════════════════════════════════════════
 
 
-id_csv_elec  = pred_csv_path
-id_df_elec   = pd.read_csv(id_csv_elec)
-ood_df_elec  = pd.concat([pd.read_csv(p) for p in loco_pred_files], ignore_index=True)
+id_df_elec   = ID_DF.copy()
+ood_df_elec  = OOD_DF.copy()
 if 'class_name' not in ood_df_elec.columns:
     ood_df_elec['class_name'] = ood_df_elec['heldout_class'] if 'heldout_class' in ood_df_elec.columns else ''
 
@@ -220,8 +240,8 @@ def _force_wrap_label_elec(s, width=10):
 # ══════════════════════════════════════════════════════════════════════════════
 
 
-id_df_29  = pd.read_csv(pred_csv_path)
-ood_df_29 = pd.concat([pd.read_csv(p) for p in loco_pred_files], ignore_index=True)
+id_df_29  = ID_DF.copy()
+ood_df_29 = OOD_DF.copy()
 
 for df_29, regime in [(id_df_29, 'ID'), (ood_df_29, 'OOD')]:
     df_29['class_name'] = df_29['class_name'].astype(str) if 'class_name' in df_29.columns else (df_29['heldout_class'].astype(str) if 'heldout_class' in df_29.columns else pd.Series([''] * len(df_29)))
@@ -448,9 +468,9 @@ with mpl.rc_context({
     ax_29.set_title('(d) Polar Additive Sensitivity', pad=2.5)
     ax_29.grid(axis='y', alpha=0.32, linewidth=0.4, zorder=0)
     ax_29.spines['top'].set_visible(False); ax_29.spines['right'].set_visible(False)
-    # Anchored just under the zone captions: the added headroom opens a clear band
-    # above the OOD trace on the left, and 'center right' sat on the 0.416 label.
-    leg_29 = ax_29.legend(frameon=True, loc='upper left', bbox_to_anchor=(0.01, 0.88),
+    # Anchored just under the zone captions, centred in the free band above the traces
+    # (at the left it sat on the first OOD label).
+    leg_29 = ax_29.legend(frameon=True, loc='upper center', bbox_to_anchor=(0.47, 0.88),
                           framealpha=0.92,
                           edgecolor='#c8c8c8', borderpad=0.3, handlelength=1.6,
                           handletextpad=0.4, labelspacing=0.25)
@@ -471,3 +491,8 @@ with mpl.rc_context({
     print(f'  Saved: {FIGURES_DIR / (_prog_stem + ".pdf")} '
           f'({PROG_W_PT:.0f} x {PROG_H_PT:.0f} pt, no rescale)')
     plt.close(fig)
+
+df_progressions.to_csv(paths.RESULTS / 'fig_mixtures_values.csv', index=False)
+pd.set_option('display.width', 200)
+print(df_progressions.round(3).to_string(index=False))
+print(plot_df_29.round(3).to_string(index=False))

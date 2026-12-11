@@ -1,4 +1,5 @@
-"""Single ICOT network, leave-one-class-out evaluation (Sec. VI-A/B, Table II, Fig. 5).
+"""Single ICOT network, leave-one-class-out evaluation. Not used in the paper (removed in the
+revision); table_main.py adds its row only if these runs exist.
 
 For each of the 56 classes, the network is trained on the other 55 and tested on the
 held-out class. Early stopping uses 10% of the training captures (stratified by class).

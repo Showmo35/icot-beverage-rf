@@ -1,4 +1,4 @@
-"""Recipe table: other networks in the ICOT-RF slot of ICOT-ens (LOCO).
+"""Recipe table (Table IV): other networks in the ICOT-RF slot of ICOT-ens (LOCO).
 
 ICOT-ens = 0.5 phys-GBM + 0.5 ICOT-RF (three members). Each control puts another network
 (A0, A1, A8, D_mlp: parameter-matched ablation networks, icot_rf.py --backbone) into the same

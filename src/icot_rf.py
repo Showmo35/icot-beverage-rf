@@ -1,4 +1,4 @@
-"""ICOT-RF: the compact ICOT network of ICOT-ens (Sec. III-E).
+"""ICOT-RF: the compact ICOT network of ICOT-ens (Sec. III-C).
 
 Keeps the ICOT structure (Transformer encoder -> canonical L1-L3 heads -> soft canonical
 embeddings that condition the nutrient regressor) with four changes:
@@ -107,11 +107,11 @@ def build_swap(backbone, n_lv):
     return E1.build(v, n_lab, E1.matched_width(backbone, n_lab)), bool(v['ce'])
 
 
-def train_member(Xtr, ytr, Ctr, gtr, Xva, yva, cfg, seed, log, backbone='icot'):
+def train_member(Xtr, ytr, Ctr, gtr, Xva, yva, cfg, seed, log, backbone='icot', musd=None):
     import tensorflow as tf
     tf.keras.utils.set_random_seed(seed)
     rng = np.random.default_rng(seed)
-    canon, mix = cfg in ('full', 'nomix'), cfg in ('full', 'nocanon')
+    canon, mix = cfg in ('full', 'nomix', 'linmix'), cfg in ('full', 'nocanon', 'linmix')
     n_lv = [Ctr[L].shape[1] for L in LEVELS]
     if backbone == 'icot':
         model = build(n_lv, canon)
@@ -135,7 +135,13 @@ def train_member(Xtr, ytr, Ctr, gtr, Xva, yva, cfg, seed, log, backbone='icot'):
         if mix:
             perm = rng.permutation(len(idx))
             lam = rng.beta(0.4, 0.4, size=(len(idx), 1)).astype(np.float32)
-            xb = lam[:, :, None] * xb + (1 - lam[:, :, None]) * xb[perm]
+            if cfg == 'linmix':   # control: blend linear magnitudes instead of dB
+                mu, sd = musd
+                a = 10 ** ((xb * sd + mu) / 20)
+                a = lam[:, :, None] * a + (1 - lam[:, :, None]) * a[perm]
+                xb = ((20 * np.log10(a) - mu) / sd).astype(np.float32)
+            else:
+                xb = lam[:, :, None] * xb + (1 - lam[:, :, None]) * xb[perm]
             yb = lam * yb + (1 - lam) * yb[perm]
             cb = {L: lam * v + (1 - lam) * v[perm] for L, v in cb.items()}
         tgt = {'nutr': yb} | ({f'{L}_pred': cb[L] for L in LEVELS} if canon else {})
@@ -179,7 +185,7 @@ def run_fold(k, X, names, y, C, cfg, members, seed, outdir, backbone='icot'):
         # cap validation at 300 captures per held-out training class (speed only)
         vidx = np.concatenate([rng.permutation(np.where(va & (names == g))[0])[:300] for g in vg])
         model, v, h = train_member(Z[fit], y[fit], {L: C[L][fit] for L in LEVELS}, names[fit],
-                                   Z[vidx], y[vidx], cfg, seed * 100 + m, log, backbone)
+                                   Z[vidx], y[vidx], cfg, seed * 100 + m, log, backbone, (mu, sd))
         model.save_weights(f'{mdir}/fold_{k:02d}_{c}_m{m}.weights.h5')
         preds.append(model.predict(Z[te], batch_size=2048, verbose=0)['nutr'])
         vals.append(v)
@@ -214,7 +220,7 @@ def summarize(root):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--config', default='full', choices=['full', 'nocanon', 'nomix'])
+    ap.add_argument('--config', default='full', choices=['full', 'nocanon', 'nomix', 'linmix'])
     ap.add_argument('--input', default='cal', choices=['raw', 'cmr', 'cal'])   # paper: cal
     ap.add_argument('--folds', default='0-55')
     ap.add_argument('--members', type=int, default=3)

@@ -1,11 +1,12 @@
-"""Main LOCO table (Table II, OOD-LOCO columns) and the ICOT-ens statistics in Sec. VI-B.
+"""Main LOCO table (Table III, OOD-LOCO columns) and the ICOT-ens statistics in Sec. VI-A.
 
 ICOT-ens = 0.5 phys-GBM + 0.5 ICOT-RF (same seed). The table reports seeds 4-6, which were
 not used to choose the pairing or the weights; per-class MAE is averaged over seeds.
 phys-GBM is deterministic (taken from the seed-1 run of phys_models.py).
 
 Inputs : results/icot_rf/full_cal_s{1..6}, results/phys_models/v21_cal_s1 (fold .npz files),
-         results/e3_calib1_loco_per_class.csv (baselines.py), runs/single_network/loco (single ICOT).
+         results/e3_calib1_loco_per_class.csv (baselines.py), and runs/single_network/loco (single ICOT
+         network; optional, not in the paper: its row is added only if those runs exist).
 Outputs: results/table_main.csv (one row per model), results/ens_per_class.csv,
          printed: ICOT-ens vs. phys-GBM on seeds 4-6 and on all six seeds.
 """
@@ -55,8 +56,10 @@ e3 = pd.read_csv(f'{RES}/e3_calib1_loco_per_class.csv')
 for m in ['nearest1', 'gbm_pca', 'nearest3', 'phys_ridge', 'ridge', 'pls']:
     d = e3[e3.model == m].set_index('class').loc[C]
     models[m] = d[[f'mae_{t}' for t in NUTR]].set_axis(NUTR, axis=1)
-d = loco_stats.icot_per_class('single_network').set_index('class').loc[C]
-models['ICOT, single network'] = d[[f'mae_{t}' for t in NUTR]].set_axis(NUTR, axis=1)
+d = loco_stats.icot_per_class('single_network')
+if len(d):   # single ICOT network (train_icot_loco.py): optional, not reported in the paper
+    d = d.set_index('class').loc[C]
+    models['ICOT, single network'] = d[[f'mae_{t}' for t in NUTR]].set_axis(NUTR, axis=1)
 
 ens = models['ICOT-ens'].mean(1)
 rows = []
@@ -77,7 +80,7 @@ pd.set_option('display.width', 250)
 print(df.to_string(index=False, float_format='%.4f'))
 
 pc = models['ICOT-ens'].assign(mae=ens, n=n, gbm=models['phys-GBM'].mean(1),
-                                single=models['ICOT, single network'].mean(1))
+                                single=models['ICOT, single network'].mean(1) if 'ICOT, single network' in models else np.nan)
 pc.to_csv(f'{RES}/ens_per_class.csv')
 print('\nworst ICOT-ens classes:\n', pc.sort_values('mae', ascending=False).head(6).round(3).to_string())
 

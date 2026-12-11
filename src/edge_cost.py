@@ -1,4 +1,4 @@
-"""Inference cost of the ICOT models (Sec. VI-E).
+"""Inference cost of the ICOT models (Sec. VI-D).
 
 Per model: parameters, analytic multiply-accumulates (MACs) per inference, single-thread
 CPU latency at batch 1 (Keras graph, TFLite float32, TFLite int8 dynamic range), and TFLite

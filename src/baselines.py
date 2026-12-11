@@ -1,10 +1,10 @@
-"""Chemometric, physics-feature and nearest-class baselines (Table II), CPU only.
+"""Chemometric, physics-feature and nearest-class baselines (Table III), CPU only.
 
 Models: ridge and PLS on log magnitudes; ridge (phys_ridge) and gradient-boosted trees
 (phys_gbm) on the 33 physics features; gradient-boosted trees on 50 principal components
 (gbm_pca); nearest-class lookup (nearest1, nearest3); classify-then-lookup (block ID).
 Hyper-parameters are chosen by inner GroupKFold over training classes only, so no baseline
-ever sees the held-out class. In Table II, phys-GBM is the fixed-settings regressor of
+ever sees the held-out class. In Table III, phys-GBM is the fixed-settings regressor of
 phys_models.py; the cross-validated phys_gbm here is reported in the text.
 
 Usage: python baselines.py --calib 1 [--split published|idblock|t3|t4]
@@ -146,7 +146,7 @@ def main():
     classes = np.unique(names)
     if a.split != 'published':
         return run_split(a.split, models, X, names, y, feats, d['filenames'].astype(str), tag)
-    summary, loco_rows, id_rows = {}, [], []
+    summary, loco_rows, id_rows, loco_preds = {}, [], [], {}
 
     for model in [m for m in models if m != 'lookup_id']:
         t0 = time.time()
@@ -162,7 +162,7 @@ def main():
             P[names == c] = p
             if h is not None: hp[c] = h
         rows = class_rows(names, y, P, model)
-        loco_rows += rows
+        loco_rows += rows; loco_preds[model] = P.copy()
         summary[f'loco_{model}'] = summarize(rows) | {'seconds': round(time.time() - t0, 1),
                                                        'hparams': {k: str(v) for k, v in hp.items()} if hp else None}
         s = summary[f'loco_{model}']
@@ -198,6 +198,7 @@ def main():
         with open(f'{RES}/e3_{tag}_{split}_per_class.csv', 'w', newline='') as f:
             w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
     json.dump(summary, open(f'{RES}/e3_{tag}_summary.json', 'w'), indent=1)
+    np.savez(f'{RES}/e3_{tag}_loco_preds.npz', **loco_preds)   # per-capture LOCO predictions (baseline_refs.py)
 
 
 def run_split(split, models, X, names, y, feats, filenames, tag):

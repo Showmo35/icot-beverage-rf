@@ -1,4 +1,4 @@
-"""Table II, other splits: ICOT-ens, ICOT-RF, phys-GBM and the baselines on block ID, T3
+"""Table III, other splits: ICOT-ens, ICOT-RF, phys-GBM and the baselines on block ID, T3
 and T4; per-sample and macro MAE, paired Wilcoxon on per-class MAE (ICOT-ens vs. each).
 Inputs : results/icot_ens_splits (icot_ens_splits.py --summarize),
          results/e3_calib1_<split>_* (baselines.py --split <split>)

@@ -1,4 +1,4 @@
-"""LOCO error of ICOT-ens by ground-truth source (Sec. VI-B) and the per-serving numbers.
+"""LOCO error of ICOT-ens by ground-truth source (Sec. VI-A) and the per-serving numbers.
 
 Groups (by how the nutrient labels were obtained):
   computed : water, sucrose and NaCl solutions (truth from ingredient masses and volumes)
@@ -34,7 +34,7 @@ for g, d in list(pc.groupby('group')) + [('all', pc)]:
     rows.append({'group': g, 'classes': len(d), 'captures': int(d.n.sum()),
                  'ens_per_sample': ps(d, 'mae'), 'ens_macro': d.mae.mean(),
                  'ens_carb_per_sample': ps(d, 'carb'), 'gbm_per_sample': ps(d, 'gbm'),
-                 'single_per_sample': ps(d, 'single'), 'carb_g_per_serving': ps(d, 'carb') * SERV})
+                 'single_per_sample': ps(d, 'single') if d['single'].notna().all() else float('nan'), 'carb_g_per_serving': ps(d, 'carb') * SERV})
 summ = pd.DataFrame(rows)
 summ.to_csv(R / 'ground_truth_groups.csv', index=False)
 pd.set_option('display.width', 220)

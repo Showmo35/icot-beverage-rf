@@ -1,8 +1,9 @@
-"""Supplementary: interventions on ICOT-RF and a nested fusion weight (LOCO, seeds 4-6).
+"""Interventions on ICOT-RF (Table V, Table S-III) and a nested fusion weight (Table S-IV),
+LOCO, seeds 4-6.
 
 No retraining; both use the saved ICOT-RF members of results/icot_rf/full_cal_s{4,5,6}.
 
-Interventions (as Table V does for the single network). For every member, the predicted
+Interventions (Table V: Fused column = averaged with phys-GBM). For every member, the predicted
 L1-L3 distributions that feed the regressor are replaced at inference time, the RF feature h
 kept fixed:
   orig       as predicted
@@ -102,7 +103,7 @@ def summarize():
     from scipy.stats import wilcoxon
     from seed_results import load as load_pred
     gbm = load_pred('phys_models/v21_cal_s1', 'pred_gbm')
-    rows, nest = [], []
+    rows, nest, fus = [], [], []
     for f in sorted(glob.glob(f'{OUT}/fold_*.npz')):
         z = np.load(f, allow_pickle=True); c = str(z['cls']); y = z['y']; n = len(y)
         g_te = gbm[c][1]
@@ -111,6 +112,9 @@ def summarize():
             r[kk] = np.mean([np.abs(z[f'{kk}_s{s}'] - y).mean() for s in SEEDS])
             r[f'{kk}_carb'] = np.mean([np.abs(z[f'{kk}_s{s}'] - y)[:, 0].mean() for s in SEEDS])
         rows.append(r)
+        # Table V, Fused column: each intervention's ICOT-RF output averaged 50/50 with phys-GBM
+        fus.append({'class': c, **{kk: np.mean([np.abs(.5 * g_te + .5 * z[f'{kk}_s{s}'] - y).mean() for s in SEEDS])
+                                   for kk in KINDS}})
         iy, ig, ic = z['inner_y'], z['inner_gbm'], z['inner_cls'].astype(str)
         for s in SEEDS:
             ir = z[f'inner_rf_s{s}']
@@ -132,6 +136,12 @@ def summarize():
         if kk != 'orig':
             line += f'  p {wilcoxon(d[kk], d["orig"]).pvalue:.2g}  worse on {int((d[kk] > d["orig"]).sum())}/{len(d)}'
         print(line)
+    fu = pd.DataFrame(fus).set_index('class').loc[d.index]
+    print('  fused with phys-GBM, per-sample:', {kk: round(float((fu[kk] * w).sum()), 3) for kk in KINDS})
+    uniq = pd.read_csv(paths.AUDIT, index_col='class')['tuple_shared_with_other_class'].reindex(d.index) == 0
+    du = d[uniq]; wu = du.n / du.n.sum()
+    print(f'  {int(uniq.sum())} classes whose tuple occurs in no other class: orig {(du.orig * wu).sum():.3f}, '
+          f'oracle {(du.oracle * wu).sum():.3f} (per-sample)')
     q = pd.DataFrame(nest); q.to_csv(f'{HERE}/results/rf_extras_nested.csv', index=False)
     pc = q.groupby('class').agg(n=('n', 'first'), nested=('nested', 'mean'), fixed=('fixed', 'mean'), gbm=('gbm', 'mean'))
     w = pc.n / pc.n.sum()

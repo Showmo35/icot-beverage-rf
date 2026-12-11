@@ -1,4 +1,4 @@
-"""Single ICOT network with canonical supervision (Sec. III, Fig. 3).
+"""Single ICOT network with canonical supervision (not used in the paper; removed in the revision).
 
 Transformer encoder over the 11 x 64 OFDM grid (704 tokens, two-axis positional encoding)
 -> global feature h -> canonical heads L0-L3 -> soft canonical embeddings, concatenated with

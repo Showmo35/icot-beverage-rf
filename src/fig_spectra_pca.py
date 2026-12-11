@@ -1,12 +1,15 @@
-"""Fig. 2: (a) calibrated OFDM magnitudes for water and six sucrose concentrations on the 11
-channels (left, 40% of the text width); (b), (c) PCA projections of the air-normalized
-responses of the carbonated beverages and the sucrose solutions (right, 58%).
+"""Figs. 2 and 3.
+Fig. 2 (column width, 252 pt): calibrated OFDM magnitudes for water and six sucrose
+concentrations on the 11 channels.
+Fig. 3 (text width, 516 pt): PCA projections of the air-normalized responses of (a) the
+caffeinated beverages (coffee and tea with milk and sucrose), (b) the carbonated beverages
+and (c) the sucrose solutions.
 
 The PCA is fitted on the carbonated, sucrose and caffeinated classes, which share one
 receiver gain, so it uses the responses without the per-class gain normalization.
 
 Usage: python fig_spectra_pca.py
-Output: figures/standalone_sugar_additives_all11_channels.pdf, figures/pca_2panel.pdf
+Output: figures/standalone_sugar_additives_all11_channels.pdf (Fig. 2), figures/pca_3panel.pdf (Fig. 3)
 """
 import matplotlib
 matplotlib.use('Agg')
@@ -27,8 +30,9 @@ OUT = FIGURES_DIR
 X_all, names_all, _ = load_ofdm_data(use_calibration=True)
 names_all = np.asarray(names_all).astype(str)
 
-# ── (a) sucrose spectra ───────────────────────────────────────────────────────
-SUGAR_COL_W_IN = 206.0 / 72.0   # 40% of the text width
+# ── Fig. 2: sucrose spectra ───────────────────────────────────────────────────
+SUGAR_COL_W_IN = 252.0 / 72.0   # column width, included without rescaling
+SUGAR_H_IN = 1.12
 
 matplotlib.rcParams.update({
     'font.family': 'serif',
@@ -68,7 +72,7 @@ else:
 
 n_channels, n_subcarriers = X_channels.shape[1], X_channels.shape[2]
 
-fig, axes = plt.subplots(1, n_channels, figsize=(SUGAR_COL_W_IN, 1.22), sharey=True,
+fig, axes = plt.subplots(1, n_channels, figsize=(SUGAR_COL_W_IN, SUGAR_H_IN), sharey=True,
                           gridspec_kw={'wspace': 0.0})
 if n_channels == 1:
     axes = [axes]
@@ -133,10 +137,10 @@ labels = [labels[i] for i in _order]
 
 # Margins are set explicitly rather than via tight_layout: the figure is saved at
 # a fixed media box, so the legend and x-label have to be given room inside it.
-fig.subplots_adjust(left=0.13, right=0.995, top=0.865, bottom=0.135)
+fig.subplots_adjust(left=0.105, right=0.995, top=0.865, bottom=0.135)
 fig.legend(handles, labels, loc='upper center', ncol=SUGAR_LEGEND_NCOL, frameon=False,
-           bbox_to_anchor=(0.565, 1.03), handlelength=1.1, handletextpad=0.25,
-           columnspacing=0.45, fontsize=6, borderpad=0.1)
+           bbox_to_anchor=(0.55, 1.03), handlelength=1.4, handletextpad=0.3,
+           columnspacing=0.8, borderpad=0.1)
 
 _sugar_stem = 'standalone_sugar_additives_all11_channels'
 fig.savefig(FIGURES_DIR / f'{_sugar_stem}.pdf', pad_inches=0.0)
@@ -192,7 +196,7 @@ def aggregate_response(sample_11ch):
     return invalid_to_nan(concatenated_data)
 
 
-# ── (b), (c) PCA ──────────────────────────────────────────────────────────────
+# ── Fig. 3: PCA, three panels ─────────────────────────────────────────────────
 PCA_TEXT_W_IN = 516.0 / 72.0
 
 plt.rcParams.update({
@@ -291,16 +295,19 @@ for i, cls in enumerate(SUGAR_PCA):
 # between the groups, so a shared axis left (b) and (c) as flat slivers. Each panel
 # autoscales to its own cluster, which also lets the whole figure be shorter.
 
-# Same height as the sugar figure so the two halves line up.
-fig, axes = plt.subplots(1, 2, figsize=(300.0 / 72.0, 1.22), sharey=False,   # 58% of the text width
-                         gridspec_kw={'wspace': 0.22})
+# Text width, vertically compact.
+fig, axes = plt.subplots(1, 3, figsize=(PCA_TEXT_W_IN, 1.20), sharey=False,
+                         gridspec_kw={'wspace': 0.16})
 panels_pca = [
-    ('(b) Carbonated', carbonated_pca, carb_style, axes[0]),
-    ('(c) Sucrose conc.', sugar_pca, sug_style, axes[1]),
+    ('(a) Caffeinated', caffeinated_pca, caff_style, axes[0]),
+    ('(b) Carbonated', carbonated_pca, carb_style, axes[1]),
+    ('(c) Sucrose conc.', sugar_pca, sug_style, axes[2]),
 ]
+CAFF_SHORT = {'Coffee_8sp': 'Coffee', 'Coffee_8sp_Milk_400': 'Coffee+Milk', 'Coffee_8sp_Milk_800_Sugar_1Cup': 'Coffee+Milk+Suc.',
+              'Tea_6Bags': 'Tea', 'Tea_6Bags_Milk_400': 'Tea+Milk', 'Tea_6Bags_Milk_400_Sugar_1Cup': 'Tea+Milk+Suc.'}
 handles_all = []
 for panel_idx, (title, cls_list, styles, ax) in enumerate(panels_pca):
-    ax.set_facecolor(PANEL_COLORS_PCA[(panel_idx + 1) % len(PANEL_COLORS_PCA)])
+    ax.set_facecolor(PANEL_COLORS_PCA[panel_idx % len(PANEL_COLORS_PCA)])
     for cls in cls_list:
         mask = y_pca == cls
         if not mask.any():
@@ -312,7 +319,7 @@ for panel_idx, (title, cls_list, styles, ax) in enumerate(panels_pca):
                    edgecolors='white', linewidths=0.12, zorder=3)
         handles_all.append(Line2D([], [], marker=mk, color='none', markerfacecolor=c,
                                   markeredgecolor='white', markeredgewidth=0.2,
-                                  markersize=3.3, label=to_display_name(cls)))
+                                  markersize=3.3, label=CAFF_SHORT.get(cls, to_display_name(cls))))
     ax.set_title(title, pad=2)
     ax.tick_params(direction='in', length=2, width=0.4, top=False, right=False, pad=1)
     ax.grid(True, axis='y', color='#cccccc', linewidth=0.35, alpha=1.0)
@@ -327,25 +334,25 @@ for panel_idx, (title, cls_list, styles, ax) in enumerate(panels_pca):
 
 # Sucrose entries shortened to the concentration, unit once on the last entry
 # (as in the sugar figure's legend).
-n_carb = len([c for c in carbonated_pca if (y_pca == c).any()])
+n_carb = len([c for c in caffeinated_pca + carbonated_pca if (y_pca == c).any()])
 for h in handles_all[n_carb:]:
     h.set_label(h.get_label().replace(' Sucrose', ''))
 handles_all[-1].set_label(handles_all[-1].get_label() + ' sucrose')
 
 axes[0].set_ylabel(ylab_pca, labelpad=2)
-fig.subplots_adjust(left=0.08, right=0.995, top=0.90, bottom=0.47)
-fig.text(0.54, 0.385, xlab_pca, ha='center', va='top')
+fig.subplots_adjust(left=0.045, right=0.997, top=0.90, bottom=0.40)
+fig.text(0.52, 0.315, xlab_pca, ha='center', va='top')
 
-NCOL = 5
+NCOL = 10
 _n = len(handles_all)
 _rows = -(-_n // NCOL)
 _order = [r * NCOL + c for c in range(NCOL) for r in range(_rows) if r * NCOL + c < _n]
 fig.legend([handles_all[i] for i in _order], [handles_all[i].get_label() for i in _order],
-           loc='upper center', bbox_to_anchor=(0.5, 0.275), ncol=NCOL, frameon=True,
+           loc='upper center', bbox_to_anchor=(0.5, 0.215), ncol=NCOL, frameon=True,
            fontsize=5.5, handlelength=0.8, handletextpad=0.15, columnspacing=0.35,
            borderpad=0.3, labelspacing=0.2, framealpha=0.88, edgecolor='#cccccc')
 
-stem = 'pca_2panel'
+stem = 'pca_3panel'
 fig.savefig(OUT / f'{stem}.pdf', pad_inches=0.0)
 fig.savefig(OUT / f'{stem}.png', dpi=600, pad_inches=0.0)
 print(f'Saved {OUT / (stem + ".pdf")}')

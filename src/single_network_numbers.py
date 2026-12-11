@@ -1,6 +1,7 @@
-"""Numbers quoted for the single ICOT network (Sec. VI-A, VI-E): ID and LOCO MAE per
+"""Numbers for the single ICOT network (not used in the paper; single network removed in the
+revision): ID and LOCO MAE per
 nutrient, canonical accuracy, the five lowest-accuracy classes, and the mixture-progression
-and polar-additive values of Fig. 6.
+and polar-additive values of the single network (the paper's Fig. 6 is drawn from ICOT-ens, fig_mixtures.py).
 Inputs : runs/single_network/{id,loco} (train_icot_id.py, train_icot_loco.py)
 Output : printed, and results/single_network_numbers.json, results/single_network_per_class.csv
 """
@@ -40,7 +41,7 @@ pcl.to_csv(paths.RESULTS / 'single_network_per_class.csv')
 json.dump(out, open(paths.RESULTS / 'single_network_numbers.json', 'w'), indent=1, default=float)
 for k, v in out.items(): print(k, v if isinstance(v, dict) else round(float(v), 4))
 
-# --- Fig. 6 numbers: same class lists and step rules as fig_mixtures.py
+# --- mixture numbers (single network): same class lists and step rules as fig_mixtures.py
 import re
 N3 = [f'{a}_{t}' for a in ('true', 'pred') for t in N]
 prog = {'coffee': ['Coffee_8sp', 'Coffee_8sp_Milk_800', 'Coffee_8sp_Milk_800_Sugar_2Cup'],

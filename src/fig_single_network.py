@@ -1,4 +1,5 @@
-"""Fig. 5: single ICOT network, in distribution (ID) and leave-one-class-out (LOCO).
+"""Single ICOT network, in distribution (ID) and leave-one-class-out (LOCO). Not used in the
+paper: the single network was removed in the revision (formerly Fig. 5); kept for reference.
 
 (a) absolute error, ID per sample vs. LOCO per class (whiskers: 10th-90th percentile);
 (b) L0-L3 accuracy, ID filled and OOD hatched. Reads the saved predictions of
@@ -134,15 +135,15 @@ ax.legend(handles=[Patch(facecolor=INK, edgecolor=INK, lw=0.6, label='ID'),
 # (b) level accuracy, grouped bars: ID filled, OOD hatched (as in (a))
 ax = axes(EX0, EX1, B, T)
 style(ax)
-for j in range(4):
+for x, j in enumerate(range(1, 4)):   # L0 (water in every class) is constant: omitted
     a_id, a_ood = id_cls[j, 0], ood_cls[j, 0]
     c = C_LV[j]
-    ax.bar(j - off, a_id, bw, color=c, edgecolor=c, lw=0.6, zorder=2)
-    ax.bar(j + off, a_ood, bw, facecolor='white', edgecolor=c, lw=0.6, hatch='//////', zorder=2)
+    ax.bar(x - off, a_id, bw, color=c, edgecolor=c, lw=0.6, zorder=2)
+    ax.bar(x + off, a_ood, bw, facecolor='white', edgecolor=c, lw=0.6, hatch='//////', zorder=2)
     if a_ood < 99:
-        ax.text(j + off, a_ood + 2.0, f'{a_ood:.0f}', ha='center', va='bottom', fontsize=5.5, color=c)
-ax.set_xticks(range(4)); ax.set_xticklabels([f'$L_{j}$' for j in range(4)])
-ax.set_xlim(-0.5, 3.5); ax.set_ylim(0, 108)
+        ax.text(x + off, a_ood + 2.0, f'{a_ood:.0f}', ha='center', va='bottom', fontsize=5.5, color=c)
+ax.set_xticks(range(3)); ax.set_xticklabels([f'$L_{j}$' for j in range(1, 4)])
+ax.set_xlim(-0.5, 2.5); ax.set_ylim(0, 108)
 ax.yaxis.set_major_locator(mticker.FixedLocator([0, 50, 100]))
 ax.set_ylabel('Accuracy (%)', labelpad=1)
 tag(ax, 'b', 'Level accuracy')

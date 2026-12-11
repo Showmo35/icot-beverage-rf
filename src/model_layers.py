@@ -1,4 +1,4 @@
-"""Two-axis learnable positional encoding of the single ICOT network (Sec. III-A)."""
+"""Two-axis learnable positional encoding of the single ICOT network (not used in the paper)."""
 
 import tensorflow as tf
 

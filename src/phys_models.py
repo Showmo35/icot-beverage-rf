@@ -1,4 +1,4 @@
-"""phys-GBM, the physics-feature regressor of ICOT-ens (Sec. III-E), and ICOT-phys.
+"""phys-GBM, the physics-feature regressor of ICOT-ens (Sec. III-D), and ICOT-phys.
 
 phys_gbm: gradient-boosted trees (300 iterations, learning rate 0.05) on 33 physics features
 of the calibrated response (per channel: mean insertion loss, linear spectral slope, residual

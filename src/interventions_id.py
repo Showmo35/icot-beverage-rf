@@ -1,4 +1,5 @@
-"""Interventions on the in-distribution single ICOT network (Table V, ID column).
+"""Interventions on the in-distribution single ICOT network. Not used in the paper (single
+network removed in the revision); kept for reference.
 Same operations as interventions.py, on the seed-42 random 80/20 ID test split:
   orig, shuffle (canonical embedding permuted across ALL test captures, the published ID shuffle),
   constant (mean training embedding), oracle (true L0-L3 one-hots).

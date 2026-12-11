@@ -1,4 +1,5 @@
-"""Single ICOT network, in-distribution evaluation (Sec. VI-A, Fig. 5).
+"""Single ICOT network, in-distribution evaluation. Not used in the paper (removed in the
+revision); kept for reference.
 
 Stratified random 80/20 split of the captures (seed 42). Early stopping uses 10% of the
 training captures (stratified by class); the test captures are used only for the final

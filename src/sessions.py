@@ -1,4 +1,4 @@
-"""Capture sessions per class and per beverage group (Table I, Sec. V).
+"""Capture sessions per class and per beverage group (Table II, Sec. V).
 
 A session is one capture day. Writes results/sessions.csv (per class) and prints the
 per-group summary.

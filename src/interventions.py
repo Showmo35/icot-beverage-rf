@@ -1,4 +1,5 @@
-"""Interventions on the canonical pathway of the single ICOT network (Sec. VI-D, Table V).
+"""Interventions on the canonical pathway of the single ICOT network. Not used in the paper
+(single network removed in the revision; Table V now reports ICOT-RF, see rf_interventions_nested.py).
 
 For each held-out class c (LOCO fold model trained without c), on c's captures:
   orig          model prediction

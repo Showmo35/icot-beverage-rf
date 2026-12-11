@@ -1,4 +1,4 @@
-"""ICOT-ens and its components on the non-LOCO splits (Table II, other splits).
+"""ICOT-ens and its components on the non-LOCO splits (Table III, other splits).
 
 Splits (splits.py): block ID, T3 (unseen sucrose levels), T4 (unseen families). Per fold and
 seed, exactly as in LOCO:
