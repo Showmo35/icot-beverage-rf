@@ -57,7 +57,7 @@ def main():
     for k, lab in (('orig', 'Original (predicted)'), ('shuffle_x', 'Shuffle across classes'), ('constant', 'Constant (training mean)'),
                    ('oracle', r'Oracle $L_1$--$L_3$')):
         ps = (d[k] * w).sum()
-        rel = '' if k == 'orig' else f' ({100 * (ps / o - 1):+.0f}\\%)'
+        rel = '' if k == 'orig' else ' (' + f'{100 * (ps / o - 1):+.0f}'.replace('-', '$-$') + '\\%)'
         p = '--' if k == 'orig' else pfmt(wilcoxon(d[k], d['orig']).pvalue)
         worse = '--' if k == 'orig' else str(int((d[k] > d['orig']).sum()))
         rows.append(f"{lab} & {ps:.3f}{rel} & {(d[k + '_carb'] * w).sum():.3f} & {p} & {worse}")
