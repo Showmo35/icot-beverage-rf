@@ -10,7 +10,7 @@ cd "$(dirname "$0")/../src"
 
 python prepare_data.py                                    # cache + metadata from the Zenodo record
 
-# Single ICOT network (Sec. VI-A, Fig. 5, Table II single-network row, Table IV)
+# Single ICOT network (Sec. VI-A, Fig. 5, Table II single-network row, Table V)
 python train_icot_id.py
 for k in $(seq 0 55); do ICOT_LOCO_CLASS_IDX=$k python train_icot_loco.py; done
 
