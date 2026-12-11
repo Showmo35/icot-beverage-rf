@@ -48,7 +48,13 @@ python rf_driver_acc.py --summarize
 for i in $(seq 0 280); do python review3.py --index $i; done
 python review3.py --summarize
 
-# Supplement: swaps on T3/T4 + leave-one-session-out on the multi-session classes; mixing (Table I, S-II)
+# Round 4 (Table III): every baseline under leave-one-session-out (T5 column), phys-GBM + mixing
+# on all splits; --summarize also reads the review3.py G outputs (LOCO row)
+for i in $(seq 0 50); do python review4.py --index $i; done
+python review4.py --summarize
+
+# Swaps on T3/T4 + leave-one-session-out on the multi-session classes (reference tables, not in the
+# submitted paper); mixing (Table I; per-mixture Table S-II for reference)
 for i in $(seq 0 146); do python splits_extra.py --index $i; done
 python splits_extra.py --summarize
 python mixing_check.py
