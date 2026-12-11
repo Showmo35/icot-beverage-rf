@@ -1,4 +1,4 @@
-"""Fig. 6: ICOT-ens on mixtures, ID and OOD.
+"""Fig. 7: ICOT-ens on mixtures, ID and OOD.
 
 (a)-(c) coffee, tea and milk mixtures of increasing complexity: true vs. ID- and
 OOD-predicted carbohydrate, fat and protein; (d) polar additive combinations (aqueous,

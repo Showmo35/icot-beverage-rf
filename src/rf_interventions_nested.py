@@ -1,9 +1,9 @@
-"""Interventions on ICOT-RF (Table V, Table S-III) and a nested fusion weight (Table S-IV),
+"""Interventions on ICOT-RF (Table IV, Table S-III) and a nested fusion weight (Table S-IV),
 LOCO, seeds 4-6.
 
 No retraining; both use the saved ICOT-RF members of results/icot_rf/full_cal_s{4,5,6}.
 
-Interventions (Table V: Fused column = averaged with phys-GBM). For every member, the predicted
+Interventions (Table IV: Fused column = averaged with phys-GBM). For every member, the predicted
 L1-L3 distributions that feed the regressor are replaced at inference time, the RF feature h
 kept fixed:
   orig       as predicted
@@ -112,7 +112,7 @@ def summarize():
             r[kk] = np.mean([np.abs(z[f'{kk}_s{s}'] - y).mean() for s in SEEDS])
             r[f'{kk}_carb'] = np.mean([np.abs(z[f'{kk}_s{s}'] - y)[:, 0].mean() for s in SEEDS])
         rows.append(r)
-        # Table V, Fused column: each intervention's ICOT-RF output averaged 50/50 with phys-GBM
+        # Table IV, Fused column: each intervention's ICOT-RF output averaged 50/50 with phys-GBM
         fus.append({'class': c, **{kk: np.mean([np.abs(.5 * g_te + .5 * z[f'{kk}_s{s}'] - y).mean() for s in SEEDS])
                                    for kk in KINDS}})
         iy, ig, ic = z['inner_y'], z['inner_gbm'], z['inner_cls'].astype(str)

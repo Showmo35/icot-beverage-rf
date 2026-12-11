@@ -16,7 +16,7 @@ Usage:
   python icot_rf.py --summarize results/icot_rf
 Output: results/icot_rf/full_cal_s<seed>/fold_<k>_<class>.npz
 
-Backbone swap (recipe table): --backbone A0 | A1 | A8 | D_mlp | D_cnn puts the ablation network of
+Backbone swap (recipe variants, Fig. 6a): --backbone A0 | A1 | A8 | D_mlp | D_cnn puts the ablation network of
 that name (ablation.VARIANTS / build / matched_width, parameter-matched to ICOT) into the ICOT-RF
 slot with an identical recipe: same input, log-domain mixing (unless --config nomix), three
 members, leave-classes-out early stopping, schedule. A1 keeps the L1-L3 cross-entropy loss (on

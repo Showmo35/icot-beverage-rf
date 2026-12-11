@@ -1,4 +1,4 @@
-"""Supplementary tables (LaTeX) from results/:
+"""Reference tables (LaTeX; not in the submitted paper, which has no supplement) from results/:
   Table S-I    per-class LOCO error of ICOT-ens (table_main.py) with the L1-L3 tuple accuracy of
                ICOT-RF (rf_driver_acc.py)                                -> appendix_per_class.tex
   and, in supp_tables.tex: mixing linearity (mixing_check.py), interventions on ICOT-RF and the

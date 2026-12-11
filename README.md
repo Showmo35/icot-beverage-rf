@@ -41,20 +41,21 @@ Two environment variables override the default locations:
 | Table III, T5 column (leave-one-session-out over 19 sessions) and "phys-GBM + mixing" row | `review4.py` (ICOT-ens and ICOT-RF on T5: `review3.py`) | `results/review4/`, `results/review4_splits.csv` |
 | T2 (unseen milk fat × sucrose combinations) | `t2_milk_cells.py` | `results/t2_milk_cells.csv` |
 | Error by ground-truth source; per-serving error (Sec. VI-A) | `ground_truth_groups.py` | `results/ground_truth_groups.csv` |
-| Table IV (other networks in the ICOT-RF slot; no mixing; one member) | `icot_rf.py --backbone`, `icot_rf.py --config nomix`, `swap_table.py` | `results/swap_table.csv` |
-| Interventions on ICOT-RF (Table V, Table S-III) | `rf_interventions_nested.py` | `results/rf_extras_interv.csv` |
+| Recipe variants (other networks in the ICOT-RF slot; no mixing; one member) | `icot_rf.py --backbone`, `icot_rf.py --config nomix`, `swap_table.py` | `results/swap_table.csv`, `results/swap_per_class.csv` |
+| Fig. 6 (ablation: (a) recipe variants fused with phys-GBM, LOCO; (b) factorial encoders on T3) | `fig_ablation.py` (reads `swap_table.py`, `review3.py` and `ablation.py` outputs) | `figures/ablation_bars.pdf`, `results/fig_ablation_values.csv` |
+| Interventions on ICOT-RF (Table IV, Table S-III) | `rf_interventions_nested.py` | `results/rf_extras_interv.csv` |
 | Driver accuracy of ICOT-RF (Sec. VI-C; Tup. column of Table S-I) | `rf_driver_acc.py` | `results/rf_driver_acc.csv` |
-| Fig. 6 (ICOT-ens on mixtures; OOD = LOCO seeds 4–6, ID = block ID seeds 1–3) | `fig_mixtures.py` | `figures/progression_comparisons.pdf`, `results/fig_mixtures_values.csv` |
+| Fig. 7 (ICOT-ens on mixtures; OOD = LOCO seeds 4–6, ID = block ID seeds 1–3) | `fig_mixtures.py` | `figures/progression_comparisons.pdf`, `results/fig_mixtures_values.csv` |
 | Inference cost (Sec. VI-D) | `edge_cost.py` | `results/edge_cost.csv`, `results/i3_int8_acc.csv` |
 | Thermal test (Sec. VI-D, Table S-VIII) | `temperature_eval.py` (needs `ICOT_TEMP`) | `results/temp_eval_<label>.csv` |
 | Threats to validity (Sec. VII) | `air_drift.py`, `drift_injection.py`, `session_shift.py`, `separability.py` | `results/air_drift.json`, `results/drift_injection/`, … |
 | Round-3 analyses (Sec. VI-A, VI-B, VII; Table S-IX): clean nested fusion weight, phys-GBM on mixed spectra, leave-one-session-out over all 19 sessions, linear-magnitude mixing control | `review3.py` (with `icot_rf.py --config linmix`) | `results/review3/`, `results/review3_{nested,gbmmix,linmix}.csv`, `results/review3_loso19.csv.gz` |
 | Nested fusion weight, earlier variant (Table S-IV) | `rf_interventions_nested.py` | `results/rf_extras_nested.csv` |
 | Recipe swaps on T3/T4 (Table S-V); sessions (Tables S-VI, S-VII) | `splits_extra.py`, `table_main.py`, `sessions.py` | `results/splits_extra_{swap,loso}.csv` |
-| Factorial ablation of the compact encoder (Table S-X) | `ablation.py`, `ablation_stats.py` | `results/e1/` |
+| Factorial ablation of the compact encoder (Fig. 6b; Table S-X) | `ablation.py`, `ablation_stats.py` | `results/e1/` |
 | Reference tables S-I to S-X (LaTeX; not in the submitted paper) | `table_supplement.py` | `results/appendix_per_class.tex`, `results/supp_tables.tex` |
 
-Table VI (comparison with prior RF liquid-sensing systems) is compiled from the literature and has no script.
+Table V (comparison with prior RF liquid-sensing systems) is compiled from the literature and has no script.
 
 Round-3 analyses (`review3.py`, run as an index array, then `--summarize`; no change to the ICOT-ens recipe; LOCO MAE in g/100 ml):
 - **Clean nested fusion weight (N2):** per LOCO fold, the weight of phys-GBM is chosen on training classes that no ICOT-RF member saw in training or early stopping (one member per inner group, phys-GBM refit without the group): 0.500, p = 0.0016 vs. phys-GBM. It replaces the earlier variant of `rf_interventions_nested.py`, which chose the weight on the members' early-stopping classes (0.514).
@@ -68,7 +69,7 @@ Round-4 analyses (`review4.py`, tasks 0–50, then `--summarize`, which also rea
 
 `baseline_refs.py` and `rf_driver_acc.py` only read saved predictions and models (no training): `baseline_refs.py` needs the per-capture LOCO predictions that `baselines.py` writes to `results/e3_calib1_loco_preds.npz`; `rf_driver_acc.py` reloads the saved ICOT-RF members of seeds 4–6.
 
-**Not used in the paper.** The original single ICOT network was removed from the paper in the revision. Its scripts are kept for reference and are not needed for any reported result: `train_icot_id.py`, `train_icot_loco.py`, `icot_model.py`, `icot_data.py`, `model_layers.py`, `fig_single_network.py` (formerly Fig. 5), `interventions.py`, `interventions_id.py`, `interventions_stats.py` (interventions on the single network; Table V now reports ICOT-RF), and `single_network_numbers.py`. `table_main.py` adds a single-network row only if its runs exist in `work/runs/single_network/`.
+**Not used in the paper.** The original single ICOT network was removed from the paper in the revision. Its scripts are kept for reference and are not needed for any reported result: `train_icot_id.py`, `train_icot_loco.py`, `icot_model.py`, `icot_data.py`, `model_layers.py`, `fig_single_network.py` (formerly Fig. 5), `interventions.py`, `interventions_id.py`, `interventions_stats.py` (interventions on the single network; Table IV now reports ICOT-RF), and `single_network_numbers.py`. `table_main.py` adds a single-network row only if its runs exist in `work/runs/single_network/`.
 
 Shared modules:
 - `paths.py`: file locations.

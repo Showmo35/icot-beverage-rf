@@ -15,7 +15,7 @@ python prepare_data.py                                    # cache + metadata fro
 for s in 1 2 3 4 5 6; do python icot_rf.py --config full --input cal --folds 0-55 --seed $s; done
 python phys_models.py --folds 0-55 --seed 1
 
-# Table IV: other networks in the ICOT-RF slot and ICOT-RF without mixing (seeds 4-6);
+# Fig. 6a: other networks in the ICOT-RF slot and ICOT-RF without mixing (seeds 4-6);
 # linear-magnitude mixing control (round 3, review3.py)
 for s in 4 5 6; do
   for b in A0 A1 A8 D_mlp; do python icot_rf.py --backbone $b --input cal --folds 0-55 --seed $s; done
@@ -31,13 +31,13 @@ for sp in idblock t3 t4; do python baselines.py --calib 1 --split $sp; done
 for i in $(seq 0 38); do python icot_ens_splits.py --index $i; done
 python icot_ens_splits.py --summarize
 
-# Factorial ablation (Table S-X): 69 split folds per group
+# Factorial ablation (Fig. 6b; Table S-X for reference): 69 split folds per group
 for g in core rest; do for i in $(seq 0 68); do python ablation.py --group $g --index $i; done; done
 python ablation.py --params
 python ablation.py --summarize
 python ablation_stats.py
 
-# Interventions on ICOT-RF (Table V, Table S-III) + nested fusion weight (Table S-IV);
+# Interventions on ICOT-RF (Table IV, Table S-III) + nested fusion weight (Table S-IV);
 # driver accuracy of ICOT-RF (Sec. VI-C, Table S-I); no retraining
 python rf_interventions_nested.py
 python rf_interventions_nested.py --summarize
@@ -82,7 +82,8 @@ python table_supplement.py
 
 # Figures
 python fig_spectra_pca.py                                 # Figs. 2 and 3
-python fig_mixtures.py                                    # Fig. 6
+python fig_ablation.py                                    # Fig. 6 (after swap_table.py, review3.py, ablation.py)
+python fig_mixtures.py                                    # Fig. 7
 
 # Not used in the paper: the original single ICOT network (removed in the revision)
 if [ -n "${ICOT_SINGLE:-}" ]; then

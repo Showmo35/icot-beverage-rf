@@ -1,4 +1,4 @@
-"""Ablation statistics (Sec. VI-B, Table S-X): per-class MAE averaged over seeds, paired Wilcoxon tests.
+"""Ablation statistics (Sec. VI-B, Fig. 6b; Table S-X for reference): per-class MAE averaged over seeds, paired Wilcoxon tests.
 
 Pairs: canonical pathway A1/A2/A3 vs. A0; A2 vs. A1; parameter-matched A8; flat label A5;
 permuted tuples A6; MLP and 2D CNN regressors.

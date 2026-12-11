@@ -1,7 +1,7 @@
 """Numbers for the single ICOT network (not used in the paper; single network removed in the
 revision): ID and LOCO MAE per
 nutrient, canonical accuracy, the five lowest-accuracy classes, and the mixture-progression
-and polar-additive values of the single network (the paper's Fig. 6 is drawn from ICOT-ens, fig_mixtures.py).
+and polar-additive values of the single network (the paper's Fig. 7 is drawn from ICOT-ens, fig_mixtures.py).
 Inputs : runs/single_network/{id,loco} (train_icot_id.py, train_icot_loco.py)
 Output : printed, and results/single_network_numbers.json, results/single_network_per_class.csv
 """
