@@ -1,4 +1,4 @@
-"""Intervention statistics (Table IV, LOCO column): per-sample and macro MAE of each
+"""Intervention statistics (Table V, LOCO column): per-sample and macro MAE of each
 replacement, paired Wilcoxon on per-class MAE against the original embedding.
 Input : results/e2_single_network_per_class.csv (interventions.py --merge)
 Output: results/e2_single_network_stats.csv

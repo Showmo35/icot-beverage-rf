@@ -31,15 +31,15 @@ Two environment variables override the default locations:
 |---|---|---|
 | Preprocessing (Sec. IV) | `prepare_data.py`, `data_utils.py` | `cache/arrays_calib{0,1}.npz` |
 | Single ICOT network (Sec. III, VI-A) | `train_icot_id.py`, `train_icot_loco.py` (`icot_model.py`, `icot_data.py`) | `runs/single_network/` |
-| ICOT-RF and phys-GBM, i.e. ICOT-ens (Sec. III-D) | `icot_rf.py` (seeds 1–6), `phys_models.py` | `results/icot_rf/`, `results/phys_models/` |
+| ICOT-RF and phys-GBM, i.e. ICOT-ens (Sec. III-E) | `icot_rf.py` (seeds 1–6), `phys_models.py` | `results/icot_rf/`, `results/phys_models/` |
 | Baselines (Table II) | `baselines.py` | `results/e3_calib1_*` |
 | Table II, OOD-LOCO columns; ICOT-ens vs. phys-GBM | `table_main.py` | `results/table_main.csv` |
 | Table II, block ID / T3 / T4 columns | `icot_ens_splits.py`, `baselines.py --split`, `table_splits.py` | `results/table_splits.csv` |
 | T2 (unseen milk fat × sucrose combinations) | `t2_milk_cells.py` | `results/t2_milk_cells.csv` |
 | Error by ground-truth source; per-serving error | `ground_truth_groups.py` | `results/ground_truth_groups.csv` |
-| Recipe table (other networks in the ICOT-RF slot; no mixing; one member) | `icot_rf.py --backbone`, `icot_rf.py --config nomix`, `swap_table.py` | `results/swap_table.csv` |
-| Factorial ablation (Table III) | `ablation.py`, `ablation_stats.py` | `results/e1/` |
-| Interventions (Table IV) | `interventions.py`, `interventions_id.py`, `interventions_stats.py` | `results/e2_single_network_*` |
+| Recipe table, Table III (other networks in the ICOT-RF slot; no mixing; one member) | `icot_rf.py --backbone`, `icot_rf.py --config nomix`, `swap_table.py` | `results/swap_table.csv` |
+| Factorial ablation (Table IV) | `ablation.py`, `ablation_stats.py` | `results/e1/` |
+| Interventions (Table V) | `interventions.py`, `interventions_id.py`, `interventions_stats.py` | `results/e2_single_network_*` |
 | Single-network numbers (Sec. VI-A, VI-E) | `single_network_numbers.py` | `results/single_network_numbers.json` |
 | Inference cost (Sec. VI-E) | `edge_cost.py` | `results/edge_cost.csv`, `results/i3_int8_acc.csv` |
 | Sessions (Table I, Sec. V) | `sessions.py` | `results/sessions.csv` |

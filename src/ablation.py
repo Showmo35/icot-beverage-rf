@@ -1,4 +1,4 @@
-"""Factorial ablation on the compact ICOT encoder (Sec. VI-C, Table III).
+"""Factorial ablation on the compact ICOT encoder (Sec. VI-C, Table IV).
 
 One LOCO fold of the original ICOT encoder takes about 2.3 GPU-hours, so the multi-seed
 ablation over four splits uses the compact encoder of icot_rf.py (44 patch tokens, d = 96,

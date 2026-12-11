@@ -1,4 +1,4 @@
-"""Interventions on the canonical pathway of the single ICOT network (Sec. VI-D, Table IV).
+"""Interventions on the canonical pathway of the single ICOT network (Sec. VI-D, Table V).
 
 For each held-out class c (LOCO fold model trained without c), on c's captures:
   orig          model prediction

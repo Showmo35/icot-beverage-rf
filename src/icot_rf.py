@@ -1,4 +1,4 @@
-"""ICOT-RF: the compact ICOT network of ICOT-ens (Sec. III-D).
+"""ICOT-RF: the compact ICOT network of ICOT-ens (Sec. III-E).
 
 Keeps the ICOT structure (Transformer encoder -> canonical L1-L3 heads -> soft canonical
 embeddings that condition the nutrient regressor) with four changes:

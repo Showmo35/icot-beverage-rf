@@ -2,7 +2,7 @@
 
 No retraining; both use the saved ICOT-RF members of results/icot_rf/full_cal_s{4,5,6}.
 
-Interventions (as Table IV does for the single network). For every member, the predicted
+Interventions (as Table V does for the single network). For every member, the predicted
 L1-L3 distributions that feed the regressor are replaced at inference time, the RF feature h
 kept fixed:
   orig       as predicted

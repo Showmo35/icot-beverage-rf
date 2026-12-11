@@ -18,7 +18,7 @@ for k in $(seq 0 55); do ICOT_LOCO_CLASS_IDX=$k python train_icot_loco.py; done
 for s in 1 2 3 4 5 6; do python icot_rf.py --config full --input cal --folds 0-55 --seed $s; done
 python phys_models.py --folds 0-55 --seed 1
 
-# Recipe table: other networks in the ICOT-RF slot and ICOT-RF without mixing (seeds 4-6)
+# Recipe table (Table III): other networks in the ICOT-RF slot and ICOT-RF without mixing (seeds 4-6)
 for s in 4 5 6; do
   for b in A0 A1 A8 D_mlp; do python icot_rf.py --backbone $b --input cal --folds 0-55 --seed $s; done
   python icot_rf.py --config nomix --input cal --folds 0-55 --seed $s
@@ -32,7 +32,7 @@ for sp in idblock t3 t4; do python baselines.py --calib 1 --split $sp; done
 for i in $(seq 0 38); do python icot_ens_splits.py --index $i; done
 python icot_ens_splits.py --summarize
 
-# Factorial ablation (Table III): 69 split folds per group
+# Factorial ablation (Table IV): 69 split folds per group
 for g in core rest; do for i in $(seq 0 68); do python ablation.py --group $g --index $i; done; done
 python ablation.py --params
 python ablation.py --summarize
@@ -48,7 +48,7 @@ if [ -n "${ICOT_TEMP:-}" ]; then                         # thermal captures, not
   for l in 0.666 2.22; do python temperature_eval.py --sugar_label $l; done
 fi
 
-# Interventions (Table IV)
+# Interventions (Table V)
 python interventions.py --run single_network
 python interventions.py --run single_network --merge
 python interventions_id.py --run single_network
