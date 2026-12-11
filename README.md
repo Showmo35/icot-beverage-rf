@@ -67,7 +67,7 @@ Shared modules:
   - The single ICOT network needs a GPU: one LOCO fold takes about 2.3 GPU-hours.
   - ICOT-RF, phys-GBM, the ablation, and the baselines run on CPU.
   - The per-fold loops are independent. `train_icot_loco.py` takes `ICOT_LOCO_CLASS_IDX`, and the other scripts take `--folds` or `--index`, so the loops can run as cluster job arrays.
-- **Seeds:** Table II reports ICOT-ens and ICOT-RF on seeds 4–6. Seeds 1–3 were used to choose the pairing and the equal weights. `table_main.py` also reports all six seeds.
+- **Seeds:** Table II reports ICOT-ens and ICOT-RF on seeds 4–6 in the LOCO columns and on seeds 1–3 in the block ID, T3 and T4 columns. Seeds 1–3 were used to choose the pairing and the equal weights. `table_main.py` also reports all six seeds.
 - **ICOT-phys:** `phys_models.py` and `icot_ens_splits.py` also train ICOT-phys, a variant that is not reported. It is kept so that each run, including its random-number stream, is the one that produced the paper's numbers. phys-GBM itself is deterministic.
 - **Temperature:** the thermal captures are not part of the released dataset. `temperature_eval.py` reads them from the folder named by `ICOT_TEMP`; `scripts/reproduce.sh` skips this step when it is unset.
 - **Chocolate milk:** a regular class, trained on and reported like the other 55 (56 LOCO folds).
