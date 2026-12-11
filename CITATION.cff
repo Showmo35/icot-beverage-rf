@@ -7,7 +7,7 @@ authors:
   - family-names: Showmik
     given-names: Ishtiaque Ahmed
     affiliation: "The Ohio State University"
-  - family-names: Athreya
+  - family-names: Srinivasan
     given-names: Kannan
     affiliation: "The Ohio State University"
 references:
@@ -17,7 +17,7 @@ references:
     authors:
       - family-names: Showmik
         given-names: Ishtiaque Ahmed
-      - family-names: Athreya
+      - family-names: Srinivasan
         given-names: Kannan
 preferred-citation:
   type: article
@@ -25,7 +25,7 @@ preferred-citation:
   authors:
     - family-names: Showmik
       given-names: Ishtiaque Ahmed
-    - family-names: Athreya
+    - family-names: Srinivasan
       given-names: Kannan
   journal: "IEEE Internet of Things Journal"
   status: submitted
